@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FlashMarket Pro | Stable · Full Admin · Hard Disk Upload</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://www.paypal.com/sdk/js?client-id=test&currency=USD"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { background: #0f172a; color: #e2e8f0; }
+    .card-hover:hover { transform: translateY(-6px); box-shadow: 0 25px 30px -12px rgba(0,0,0,0.5); transition: all 0.3s ease; }
+    .product-img { object-fit: cover; height: 220px; width: 100%; background: #1e293b; }
+    .toast-msg { position: fixed; bottom: 24px; right: 24px; z-index: 1000; background: #1e293b; color: white; padding: 12px 20px; border-radius: 40px; font-size: 0.85rem; box-shadow: 0 8px 20px rgba(0,0,0,0.5); opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 1001; }
+    .active-nav { font-weight: 700; border-bottom: 2px solid #f59e0b; color: #fbbf24; }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 10px 24px; border-radius: 40px; font-weight: 600; transition: all 0.2s; }
+    .btn-primary:hover { transform: scale(1.02); }
+    .flash-sale-tag { background: #dc2626; color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; display: inline-block; margin-bottom: 6px; }
+    .countdown-timer { font-family: monospace; font-size: 0.7rem; background: #1e293b; padding: 2px 8px; border-radius: 20px; display: inline-block; }
+    .countdown-urgent { background: #dc2626; color: white; font-weight: bold; animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+    .admin-table th, .admin-table td { padding: 10px 12px; border-bottom: 1px solid #334155; }
+    .category-card { background: #1e293b; border-radius: 20px; padding: 1.5rem; text-align: center; transition: all 0.3s; cursor: pointer; border: 1px solid #334155; }
+    .category-card:hover { transform: translateY(-8px); background: #2d3a4f; border-color: #f59e0b; }
+    .chart-container { background: #1e293b; border-radius: 16px; padding: 1rem; margin-bottom: 2rem; }
+    .reliable-badge { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); border-radius: 40px; padding: 0.5rem 1.5rem; display: inline-block; margin-top: 1rem; }
+    .file-input-label { background: #3b82f6; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+  <div id="toastMsg" class="toast-msg"><i class="fas fa-check-circle mr-2 text-emerald-400"></i> <span id="toastText"></span></div>
+
+  <header class="bg-gray-900/90 backdrop-blur-sm border-b border-gray-800 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-2 cursor-pointer" data-nav="home">
+        <i class="fas fa-bolt text-amber-400 text-2xl"></i>
+        <span class="text-2xl font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">FlashMarket</span>
+      </div>
+      <div class="flex items-center space-x-5 text-gray-300">
+        <button data-nav="home" class="nav-link text-base font-medium hover:text-amber-400 transition">🏠 Home</button>
+        <button data-nav="products" class="nav-link text-base font-medium hover:text-amber-400 transition">🛍️ Shop</button>
+        <button data-nav="cart" class="nav-link text-base font-medium hover:text-amber-400 transition relative">
+          <i class="fas fa-shopping-cart mr-1"></i> Cart
+          <span id="cartCountBadge" class="absolute -top-2 -right-3 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+        </button>
+        <button data-nav="orders" class="nav-link text-base font-medium hover:text-amber-400 transition"><i class="fas fa-history mr-1"></i> Orders</button>
+        <button data-nav="blog" class="nav-link text-base font-medium hover:text-amber-400 transition"><i class="fas fa-newspaper mr-1"></i> Blog</button>
+        <button data-nav="faq" class="nav-link text-base font-medium hover:text-amber-400 transition"><i class="fas fa-question-circle mr-1"></i> FAQ</button>
+        <button data-nav="about" class="nav-link text-base font-medium hover:text-amber-400 transition"><i class="fas fa-info-circle mr-1"></i> About</button>
+        <button data-nav="admin" class="nav-link text-base font-medium hover:text-amber-400 transition"><i class="fas fa-user-shield mr-1"></i> Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME VIEW (same as before, with reliable badge) -->
+    <div id="homeView" class="view-section">
+      <div class="relative w-full h-[500px] md:h-[600px] overflow-hidden mb-16">
+        <div id="heroCarousel" class="relative w-full h-full">
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/842550/pexels-photo-842550.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:1;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/909907/pexels-photo-909907.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/298863/pexels-photo-298863.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/5632402/pexels-photo-5632402.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/5700178/pexels-photo-5700178.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/5700169/pexels-photo-5700169.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/3769747/pexels-photo-3769747.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/1267311/pexels-photo-1267311.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/442573/pexels-photo-442573.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/292521/pexels-photo-292521.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000" style="background-image: url('https://images.pexels.com/photos/2166551/pexels-photo-2166551.jpeg?auto=compress&cs=tinysrgb&w=1600'); opacity:0;"></div>
+          <div class="absolute inset-0 bg-black/50 flex items-center justify-center flex-col">
+            <div class="text-center px-4">
+              <h1 class="text-4xl md:text-6xl font-extrabold text-white drop-shadow-lg">Lightning Deals. <span class="text-amber-400">Air Freight Worldwide.</span></h1>
+              <p class="text-gray-200 text-lg md:text-xl mt-4">Weight‑based shipping · Combined order packing · 3‑day defect returns</p>
+              <button id="heroShopBtn" class="mt-8 btn-primary text-lg px-8 py-3">Shop Now <i class="fas fa-arrow-right ml-2"></i></button>
+              <div class="reliable-badge mt-6"><i class="fas fa-shield-alt text-amber-400 mr-2"></i> One of the most reliable e‑commerce sites</div>
+            </div>
+          </div>
+        </div>
+        <button id="prevSlide" class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-amber-600 transition"><i class="fas fa-chevron-left"></i></button>
+        <button id="nextSlide" class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-amber-600 transition"><i class="fas fa-chevron-right"></i></button>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16"><div class="bg-gray-800/50 rounded-2xl p-5 text-center"><i class="fas fa-plane text-amber-400 text-3xl mb-2"></i><h3 class="font-bold">Air Freight</h3><p class="text-sm text-gray-400">Weight & country based</p></div><div class="bg-gray-800/50 rounded-2xl p-5 text-center"><i class="fas fa-boxes text-amber-400 text-3xl mb-2"></i><h3 class="font-bold">Combined Box</h3><p class="text-sm text-gray-400">One order = one package</p></div><div class="bg-gray-800/50 rounded-2xl p-5 text-center"><i class="fas fa-calendar-week text-amber-400 text-3xl mb-2"></i><h3 class="font-bold">3‑Day Returns</h3><p class="text-sm text-gray-400">Buyer pays return shipping</p></div><div class="bg-gray-800/50 rounded-2xl p-5 text-center"><i class="fas fa-chart-line text-amber-400 text-3xl mb-2"></i><h3 class="font-bold">Analytics</h3><p class="text-sm text-gray-400">Real‑time accounting</p></div></div>
+      <h2 class="text-3xl font-bold mb-8 text-center"><span class="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">Shop by Category</span></h2>
+      <div id="homeCategories" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 mb-20"></div>
+      <div class="bg-gradient-to-r from-red-600 to-amber-600 rounded-2xl p-6 mb-16 text-center shadow-xl"><h2 class="text-3xl font-bold text-white"><i class="fas fa-bolt mr-2"></i> FLASH SALE – ENDS SOON</h2><div id="globalFlashTimer" class="text-2xl font-mono mt-2 text-white"></div></div>
+      <h2 class="text-3xl font-bold mb-8 text-center"><span class="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">🔥 On Fire – Flash Picks</span></h2>
+      <div id="featuredProducts" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-20"></div>
+      <div class="bg-gray-800 rounded-2xl p-8 text-center border border-gray-700 mb-16"><h3 class="text-2xl font-bold mb-2">Join the Inner Circle</h3><p class="text-gray-400 mb-6">Get early access to flash sales and exclusive coupons.</p><div class="flex flex-wrap gap-4 justify-center"><input type="email" id="newsletterEmail" placeholder="Your email address" class="bg-gray-700 border border-gray-600 rounded-full px-5 py-2 w-80"><button id="newsletterBtn" class="btn-primary">Subscribe</button></div></div>
+    </div>
+
+    <!-- Other views (Products, Cart, Checkout, Orders, Blog, FAQ, About, Admin) -->
+    <div id="productsView" class="view-section hidden"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8"><div class="flex flex-wrap gap-2" id="categoryFiltersShop"></div><input type="text" id="searchInput" placeholder="Search..." class="bg-gray-800 border border-gray-700 rounded-full px-5 py-2 w-64"></div><div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div></div></div>
+    <div id="cartView" class="view-section hidden"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><div class="bg-gray-800 rounded-2xl shadow-xl p-6"><h2 class="text-2xl font-bold mb-6">Your Cart</h2><div id="cartItemsContainer" class="divide-y divide-gray-700"></div><div id="cartEmptyMsg" class="py-12 text-center text-gray-400 hidden"><p>Cart empty.</p><button data-nav="products" class="mt-4 btn-primary">Shop</button></div><div id="cartSummary" class="mt-6 border-t border-gray-700 pt-5 hidden"><div class="flex justify-between text-xl font-semibold"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div><div class="flex justify-between text-amber-400 text-sm mt-1" id="discountRow" style="display:none;"><span id="couponLabel">Coupon discount</span><span id="cartDiscountAmt">-$0.00</span></div><div class="flex justify-between text-sm mt-1"><span>Shipping (air freight + handling)</span><span id="shippingEstimate">Calculated at checkout</span></div><div class="flex justify-between text-xl font-bold mt-2"><span>Total</span><span id="cartTotalPrice">$0.00</span></div><div class="mt-4 flex gap-2 flex-wrap"><input type="text" id="couponCodeInput" placeholder="Coupon code" class="bg-gray-700 border border-gray-600 rounded-full px-4 py-2 w-48"><button id="applyCouponBtn" class="bg-amber-600 px-4 py-2 rounded-full">Apply</button><span id="couponMsg" class="text-xs ml-2"></span></div><div class="mt-6 flex gap-4 justify-between"><button id="clearCartBtn" class="text-red-400 border border-red-800 px-5 py-2 rounded-full">Clear</button><button id="proceedToCheckoutBtn" class="btn-primary px-8 py-2">Checkout</button></div></div></div></div></div>
+    <div id="checkoutView" class="view-section hidden"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><div class="bg-gray-800 rounded-2xl shadow-xl p-6 md:p-8"><h2 class="text-2xl font-bold mb-4">Checkout</h2><div class="grid md:grid-cols-2 gap-8"><div><div class="bg-gray-900 p-5 rounded-xl"><h3 class="font-bold text-lg mb-3">Order Summary</h3><div id="checkoutCartItems" class="space-y-3 max-h-64 overflow-y-auto"></div><div class="border-t border-gray-700 pt-3 mt-3"><div class="flex justify-between text-sm"><span>Shipping (air freight)</span><span id="checkoutShipping">$0.00</span></div><div class="flex justify-between font-bold text-lg"><span>Total</span><span id="checkoutTotal">$0.00</span></div></div></div></div><div><form id="billingForm"><div class="space-y-4"><input type="text" id="fullName" placeholder="Full name *" required class="w-full bg-gray-700 border border-gray-600 rounded-lg p-3"><input type="email" id="email" placeholder="Email *" required class="w-full bg-gray-700 border border-gray-600 rounded-lg p-3"><input type="text" id="address" placeholder="Address *" required class="w-full bg-gray-700 border border-gray-600 rounded-lg p-3"><select id="countrySelect" required class="w-full bg-gray-700 border border-gray-600 rounded-lg p-3"><option value="">Select Country</option><option value="US">United States</option><option value="CA">Canada</option><option value="UK">United Kingdom</option><option value="DE">Germany</option><option value="AU">Australia</option></select><input type="number" id="weightInput" placeholder="Total weight (kg) – auto" readonly class="w-full bg-gray-800 border border-gray-600 rounded-lg p-3"></div></form><div class="mt-6"><div id="paypal-button-container"></div></div><button id="backToCartCheckout" class="mt-4 text-amber-400 underline">← Back</button></div></div></div></div></div>
+    <div id="ordersView" class="view-section hidden"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><div class="bg-gray-800 rounded-2xl p-6"><h2 class="text-2xl font-bold mb-2">Order History</h2><div id="ordersList" class="space-y-5"></div><div id="noOrdersMsg" class="py-12 text-center text-gray-400 hidden">No orders yet.</div></div></div></div>
+    
+    <!-- BLOG VIEW (no approval – all posts visible) -->
+    <div id="blogView" class="view-section hidden"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><div class="bg-gray-800 rounded-2xl p-6"><h2 class="text-2xl font-bold mb-2">Blog</h2><div id="blogPostsList" class="space-y-6"></div><div id="noBlogMsg" class="py-12 text-center text-gray-400 hidden">No posts yet.</div></div></div></div>
+    
+    <!-- FAQ (expanded) -->
+    <div id="faqView" class="view-section hidden"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><div class="bg-gray-800 rounded-2xl p-6"><h2 class="text-2xl font-bold mb-2">Frequently Asked Questions</h2><div class="mt-6 space-y-5"><div><h3 class="font-bold text-lg">❓ How is shipping calculated?</h3><p>Air freight: total weight (kg) × country rate per kg + handling fee. Multiple items in one order = one box (combined weight).</p></div><div><h3 class="font-bold text-lg">❓ What is the return policy?</h3><p>Returns accepted only for manufacturer defects within 3 days of delivery. Buyer pays all return shipping costs.</p></div><div><h3 class="font-bold text-lg">❓ Can I combine multiple orders into one shipment?</h3><p>No. One order = one payment = one box. Two separate orders (even from same customer) are packed separately.</p></div><div><h3 class="font-bold text-lg">❓ How do I know if a product has a flash sale?</h3><p>Flash sale items show a red "FLASH SALE" badge and a live countdown timer (days, hours, minutes, seconds). The last minute turns red.</p></div><div><h3 class="font-bold text-lg">❓ What payment methods do you accept?</h3><p>Currently we accept PayPal. More systems (credit cards, digital wallets) will be added soon.</p></div><div><h3 class="font-bold text-lg">❓ How are products shipped?</h3><p>All orders are shipped via air freight. You can see the shipping cost before payment.</p></div><div><h3 class="font-bold text-lg">❓ Can I change or cancel my order?</h3><p>Please contact support within 1 hour of placing the order. After that, the order is processed for shipping.</p></div></div></div></div></div>
+    
+    <!-- ABOUT (updated with quality and payment) -->
+    <div id="aboutView" class="view-section hidden"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><div class="bg-gray-800 rounded-2xl p-6"><h2 class="text-2xl font-bold mb-2">About FlashMarket</h2><div class="mt-4 space-y-4 text-gray-300"><p>FlashMarket is a premium e‑commerce platform committed to <strong>top‑quality products</strong> from trusted brands. We source only the finest materials and work directly with manufacturers to ensure durability, performance, and customer satisfaction.</p><p>Our logistics system uses <strong>air freight shipping</strong> with weight‑based rates and a fair handling fee. Every order is packed in a single box to reduce waste and shipping costs.</p><p><strong>Secure payment:</strong> We currently accept <i class="fab fa-paypal text-amber-400"></i> <strong>PayPal</strong> – one of the world’s most trusted payment gateways. Your financial data is never stored on our servers. In the coming months, we will add credit card payments, Apple Pay, Google Pay, and cryptocurrency options.</p><p><strong>Quality guarantee:</strong> Every product is inspected before shipping. If you receive a defective item, we offer a hassle‑free 3‑day return (buyer pays return shipping).</p><p class="text-amber-400 mt-4">Admin credentials: admin123</p><p class="text-amber-300 mt-2"><i class="fas fa-trophy mr-2"></i> One of the most reliable e‑commerce sites – trusted by thousands worldwide.</p></div></div></div></div>
+
+    <!-- ADMIN PANEL (all tabs working, file upload for images) -->
+    <div id="adminView" class="view-section hidden"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><div class="bg-gray-800 rounded-2xl p-6 border border-gray-700"><div class="flex justify-between flex-wrap gap-4"><h2 class="text-2xl font-bold">Admin Panel</h2><button id="logoutAdminBtn" class="text-sm bg-red-900/50 px-3 py-1 rounded-full">Logout</button></div><div id="adminLoginPanel" class="mt-6"><div class="max-w-md mx-auto bg-gray-900 p-6 rounded-xl"><h3 class="text-xl font-bold mb-4">Login</h3><input type="password" id="adminPass" placeholder="Password" class="w-full bg-gray-700 rounded-lg p-3 mb-4"><button id="adminLoginBtn" class="btn-primary w-full">Login</button><p class="text-xs text-gray-400 mt-2">Default: admin123</p></div></div>
+        <div id="adminContent" class="hidden mt-6">
+          <div class="flex flex-wrap gap-2 border-b border-gray-700 pb-2 mb-4">
+            <button class="admin-tab-btn bg-amber-600 px-3 py-1 rounded" data-tab="products-tab">Products</button>
+            <button class="admin-tab-btn bg-gray-700 px-3 py-1 rounded" data-tab="blog-tab">Blog</button>
+            <button class="admin-tab-btn bg-gray-700 px-3 py-1 rounded" data-tab="categories-tab">Categories</button>
+            <button class="admin-tab-btn bg-gray-700 px-3 py-1 rounded" data-tab="coupons-tab">Coupons</button>
+            <button class="admin-tab-btn bg-gray-700 px-3 py-1 rounded" data-tab="shipping-tab">Shipping</button>
+            <button class="admin-tab-btn bg-gray-700 px-3 py-1 rounded" data-tab="accounting-tab">Accounting</button>
+            <button class="admin-tab-btn bg-gray-700 px-3 py-1 rounded" data-tab="analytics-tab">Analytics</button>
+          </div>
+          <div id="products-tab" class="admin-tab-content"><div class="flex justify-between mb-4"><button id="addProductBtn" class="bg-emerald-700 px-4 py-2 rounded-full">+ Add Product</button></div><div class="overflow-x-auto"><table class="w-full text-left border border-gray-700 admin-table"><thead><tr><th>ID</th><th>Images</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="adminProductTable"></tbody>}</div></div>
+          <div id="blog-tab" class="admin-tab-content hidden"><button id="addBlogPostBtn" class="bg-emerald-700 px-4 py-2 rounded-full mb-4">+ New Post</button><div id="blogAdminList" class="space-y-4"></div></div>
+          <div id="categories-tab" class="admin-tab-content hidden"><div class="flex gap-2 mb-4"><input type="text" id="newCatName" placeholder="New category" class="bg-gray-700 rounded px-3 py-2"><button id="adminAddCategoryBtn" class="bg-blue-600 px-4 py-2 rounded">Add</button></div><div id="categoriesList" class="flex flex-wrap gap-3"></div></div>
+          <div id="coupons-tab" class="admin-tab-content hidden"><div class="flex gap-2 flex-wrap mb-4"><input type="text" id="newCouponCode" placeholder="Code" class="bg-gray-700 p-2 rounded"><input type="number" id="newCouponDiscount" placeholder="%" class="bg-gray-700 p-2 rounded w-20"><input type="date" id="newCouponExpiry" class="bg-gray-700 p-2 rounded"><button id="adminCreateCouponBtn" class="bg-blue-600 px-3 py-1 rounded">Add Coupon</button></div><div id="adminCouponsList" class="space-y-2"></div></div>
+          <div id="shipping-tab" class="admin-tab-content hidden"><h3 class="text-xl font-bold mb-4">Air Freight Rates (per kg)</h3><div id="shippingRatesContainer"></div><div class="mt-4"><button id="addShippingRateBtn" class="bg-blue-600 px-3 py-1 rounded">+ Add Country Rate</button></div><div class="mt-6"><h4 class="font-bold mb-2">Handling Fee (per order)</h4><input type="number" id="handlingFeeInput" step="0.01" class="bg-gray-700 p-2 rounded w-32"><button id="saveHandlingFeeBtn" class="bg-green-600 px-3 py-1 rounded ml-2">Save</button></div><p class="text-sm text-gray-400 mt-4">Shipping = (weight kg × rate) + handling. One order = one box.</p></div>
+          <div id="accounting-tab" class="admin-tab-content hidden"><h2 class="text-2xl font-bold mb-4">Profit & Loss</h2><div class="grid md:grid-cols-3 gap-4 mb-6"><div class="bg-gray-900 p-4 rounded-xl"><p class="text-gray-400">Total Sales Revenue</p><p class="text-3xl font-bold text-green-400" id="totalRevenue">$0</p></div><div class="bg-gray-900 p-4 rounded-xl"><p class="text-gray-400">Total Cost of Goods</p><p class="text-3xl font-bold text-red-400" id="totalCost">$0</p></div><div class="bg-gray-900 p-4 rounded-xl"><p class="text-gray-400">Gross Profit</p><p class="text-3xl font-bold text-amber-400" id="grossProfit">$0</p></div></div><div class="flex gap-4 mb-6 flex-wrap"><button id="profitDailyBtn" class="btn-primary text-sm">Daily</button><button id="profitWeeklyBtn" class="btn-primary text-sm">Weekly</button><button id="profitMonthlyBtn" class="btn-primary text-sm">Monthly</button><button id="profitYearlyBtn" class="btn-primary text-sm">Yearly</button><input type="date" id="profitSearchDate" class="bg-gray-700 p-2 rounded"><button id="searchProfitBtn" class="bg-blue-600 px-3 py-1 rounded">Search</button></div><div class="chart-container"><canvas id="profitChart" width="400" height="200"></canvas></div><div id="profitDetails" class="mt-4 text-sm text-gray-400"></div></div>
+          <div id="analytics-tab" class="admin-tab-content hidden"><h2 class="text-2xl font-bold mb-4">Site Analytics</h2><div class="grid md:grid-cols-2 gap-6"><div><div class="bg-gray-900 p-4 rounded-xl"><h3 class="font-bold mb-2">Page Views & Hits</h3><div id="hitStats"></div></div><div class="bg-gray-900 p-4 rounded-xl mt-4"><h3 class="font-bold mb-2">Most Viewed Products</h3><div id="topProducts"></div></div></div><div><div class="bg-gray-900 p-4 rounded-xl"><h3 class="font-bold mb-2">Flash Sale Performance</h3><div id="flashPerformance"></div></div><div class="bg-gray-900 p-4 rounded-xl mt-4"><h3 class="font-bold mb-2">Product Lifetime (days on sale)</h3><div id="productLifetime"></div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="border-t border-gray-800 mt-16 py-8 text-center text-gray-500 text-sm">© 2025 FlashMarket — Air freight · Combined order packing · Buyer pays return shipping · Full accounting</footer>
+
+  <script>
+    // ---------- DATA ----------
+    let products = [], cart = [], orders = [], coupons = [], categories = [], blogPosts = [];
+    let shippingRates = {}, handlingFee = 5.0;
+    let appliedCoupon = null, currentView = "home", activeCategory = "all", searchQuery = "", adminLogged = false;
+    let expiredFlashCleanup = new Map();
+    let carouselIndex = 0, carouselSlides, carouselInterval;
+    let profitChart = null;
+    let analytics = { pageHits: {}, productViews: {}, categoryViews: {}, flashExposures: {}, flashSales: {} };
+
+    function showToast(msg) { let t = document.getElementById("toastMsg"); document.getElementById("toastText").innerText = msg; t.style.opacity = "1"; setTimeout(() => t.style.opacity = "0", 2200); }
+    function saveAll() { 
+      localStorage.setItem("fm_products", JSON.stringify(products)); localStorage.setItem("fm_cart", JSON.stringify(cart)); localStorage.setItem("fm_orders", JSON.stringify(orders));
+      localStorage.setItem("fm_coupons", JSON.stringify(coupons)); localStorage.setItem("fm_categories", JSON.stringify(categories)); localStorage.setItem("fm_blog", JSON.stringify(blogPosts));
+      localStorage.setItem("fm_shipping_rates", JSON.stringify(shippingRates)); localStorage.setItem("fm_handling_fee", handlingFee);
+      localStorage.setItem("fm_analytics", JSON.stringify(analytics)); updateCartBadge(); 
+    }
+    function loadData() {
+      const sp = localStorage.getItem("fm_products");
+      if(sp) products = JSON.parse(sp);
+      else products = [
+        { id: 1, name: "iPhone 14 Pro", price: 999.99, cost: 750, category: "Electronics", images: ["https://picsum.photos/id/0/300/200"], weight: 0.5, stock: 5, flashSalePrice: 799.99, flashStart: new Date(new Date().getTime() + 60000).toISOString().slice(0,16), flashEnd: new Date(new Date().getTime() + 3600000).toISOString().slice(0,16), createdAt: new Date().toISOString() },
+        { id: 2, name: "MacBook Air", price: 1199.99, cost: 950, category: "Electronics", images: ["https://picsum.photos/id/1/300/200"], weight: 1.3, stock: 2, flashSalePrice: null, flashStart: null, flashEnd: null, createdAt: new Date().toISOString() },
+        { id: 3, name: "Essential Tee", price: 19.99, cost: 5, category: "Clothing", images: ["https://picsum.photos/id/2/300/200"], weight: 0.2, stock: 20, flashSalePrice: 9.99, flashStart: new Date(new Date().getTime() - 3600000).toISOString().slice(0,16), flashEnd: new Date(new Date().getTime() + 7200000).toISOString().slice(0,16), createdAt: new Date().toISOString() }
+      ];
+      categories = localStorage.getItem("fm_categories") ? JSON.parse(localStorage.getItem("fm_categories")) : ["Electronics", "Clothing", "Home", "Books"];
+      cart = localStorage.getItem("fm_cart") ? JSON.parse(localStorage.getItem("fm_cart")) : [];
+      orders = localStorage.getItem("fm_orders") ? JSON.parse(localStorage.getItem("fm_orders")) : [];
+      coupons = localStorage.getItem("fm_coupons") ? JSON.parse(localStorage.getItem("fm_coupons")) : [{ code: "WELCOME20", discountPercent: 20, expiry: new Date(new Date().setMonth(new Date().getMonth()+1)).toISOString().slice(0,10) }];
+      blogPosts = localStorage.getItem("fm_blog") ? JSON.parse(localStorage.getItem("fm_blog")) : [{ id: 1, title: "Welcome to FlashMarket", content: "Flash sales and air freight shipping are now live!", author: "Admin", date: new Date().toISOString() }];
+      shippingRates = localStorage.getItem("fm_shipping_rates") ? JSON.parse(localStorage.getItem("fm_shipping_rates")) : { "US": 12.5, "CA": 15.0, "UK": 18.0, "DE": 17.5, "AU": 22.0 };
+      handlingFee = localStorage.getItem("fm_handling_fee") ? parseFloat(localStorage.getItem("fm_handling_fee")) : 5.0;
+      analytics = localStorage.getItem("fm_analytics") ? JSON.parse(localStorage.getItem("fm_analytics")) : { pageHits: { home:0, products:0, cart:0, orders:0, blog:0 }, productViews: {}, categoryViews: {}, flashExposures: {}, flashSales: {} };
+      updateCartBadge();
+      setInterval(() => { updateAllCountdowns(); updateGlobalFlashTimer(); }, 1000);
+      initCarousel();
+    }
+    function updateCartBadge() { let total = cart.reduce((s,i)=>s+i.quantity,0); let badge = document.getElementById("cartCountBadge"); if(total>0){ badge.innerText=total>99?"99+":total; badge.classList.remove("hidden");} else badge.classList.add("hidden"); }
+    function trackPageView(page) { analytics.pageHits[page] = (analytics.pageHits[page] || 0) + 1; saveAll(); }
+    function trackProductView(pid) { analytics.productViews[pid] = (analytics.productViews[pid] || 0) + 1; saveAll(); }
+    function trackCategoryView(cat) { analytics.categoryViews[cat] = (analytics.categoryViews[cat] || 0) + 1; saveAll(); }
+    function trackFlashExposure(pid) { analytics.flashExposures[pid] = (analytics.flashExposures[pid] || 0) + 1; saveAll(); }
+    function trackFlashSale(pid, qty) { analytics.flashSales[pid] = (analytics.flashSales[pid] || 0) + qty; saveAll(); }
+    
+    function isFlashActive(p) { if(!p.flashStart || !p.flashEnd || !p.flashSalePrice) return false; let now = new Date(), start = new Date(p.flashStart), end = new Date(p.flashEnd); return now >= start && now <= end; }
+    function getTimeRemainingObj(p) { if(!p.flashStart || !p.flashEnd || !p.flashSalePrice) return null; let end = new Date(p.flashEnd), now = new Date(); if(now > end) return "expired"; let diff = end - now; return { days: Math.floor(diff/86400000), hours: Math.floor((diff%86400000)/3600000), minutes: Math.floor((diff%3600000)/60000), seconds: Math.floor((diff%60000)/1000), diffMs: diff }; }
+    function getEffectivePrice(p) { return isFlashActive(p) ? p.flashSalePrice : p.price; }
+    function getTotalCartWeight() { return cart.reduce((sum,item)=>{ let p=products.find(pr=>pr.id===item.productId); return sum + (p?.weight || 0) * item.quantity; },0); }
+    function calculateShipping(country) { let rate = shippingRates[country] || 25.0; let weight = getTotalCartWeight(); return (weight * rate) + handlingFee; }
+    function getProductLifetimeDays(p) { let created = new Date(p.createdAt || new Date()); let diff = new Date() - created; return Math.floor(diff / (86400000)); }
+    
+    // Flicker-free countdown updates (only timer spans)
+    function updateAllCountdowns() {
+      document.querySelectorAll(".countdown-timer-display").forEach(el => {
+        let pid = parseInt(el.dataset.pid);
+        let p = products.find(pr=>pr.id===pid);
+        if(p && isFlashActive(p)) {
+          let rem = getTimeRemainingObj(p);
+          if(rem && rem !== "expired") {
+            let urgent = rem.diffMs <= 60000;
+            el.className = `countdown-timer ${urgent ? 'countdown-urgent' : ''} countdown-timer-display`;
+            el.innerHTML = `<i class="fas fa-hourglass-half"></i> ${rem.days}d ${rem.hours}h ${rem.minutes}m ${rem.seconds}s`;
+          } else if(rem === "expired") {
+            if(!expiredFlashCleanup.has(p.id)) {
+              let timeout = setTimeout(() => { p.flashSalePrice = null; p.flashStart = null; p.flashEnd = null; expiredFlashCleanup.delete(p.id); saveAll(); renderHome(); renderProducts(); }, 120000);
+              expiredFlashCleanup.set(p.id, timeout);
+            }
+            el.innerHTML = `<span class="text-xs text-gray-500">⌛ Flash ended</span>`;
+            el.classList.remove("countdown-urgent");
+          }
+        }
+      });
+    }
+    function updateGlobalFlashTimer() { let anyFlash = products.some(p => isFlashActive(p)); if(anyFlash) { let soonestEnd = Math.min(...products.filter(p=>isFlashActive(p)).map(p=>new Date(p.flashEnd).getTime())); let diff = soonestEnd - Date.now(); if(diff>0) { let hours = Math.floor(diff/3600000), mins = Math.floor((diff%3600000)/60000), secs = Math.floor((diff%60000)/1000); document.getElementById("globalFlashTimer").innerHTML = `⏰ Next flash ends in: ${hours}h ${mins}m ${secs}s`; } else document.getElementById("globalFlashTimer").innerHTML = "New flash deals coming soon!"; } else document.getElementById("globalFlashTimer").innerHTML = "No active flash sales."; }
+    
+    function renderProductCard(p) {
+      let effPrice = getEffectivePrice(p), flashActive = isFlashActive(p);
+      if(flashActive) trackFlashExposure(p.id);
+      let flashTag = flashActive ? `<div class="flash-sale-tag"><i class="fas fa-bolt"></i> FLASH SALE</div>` : "";
+      let priceHtml = `<span class="text-xl font-bold">$${effPrice.toFixed(2)}</span>${flashActive && p.flashSalePrice < p.price ? ` <span class="line-through text-gray-400 text-sm">$${p.price.toFixed(2)}</span>` : ""}`;
+      let firstImg = (p.images && p.images.length) ? p.images[0] : "https://via.placeholder.com/300";
+      let timerHtml = "";
+      if(flashActive) { let rem = getTimeRemainingObj(p); if(rem && rem !== "expired") timerHtml = `<span class="countdown-timer countdown-timer-display" data-pid="${p.id}"><i class="fas fa-hourglass-half"></i> ${rem.days}d ${rem.hours}h ${rem.minutes}m ${rem.seconds}s</span>`; else if(rem === "expired") timerHtml = `<span class="text-xs text-gray-500">⌛ Flash ended</span>`; }
+      return `<div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 card-hover"><img src="${firstImg}" class="product-img" onerror="this.src='https://via.placeholder.com/300'"><div class="p-4">${flashTag}<div class="text-amber-400 text-xs">${p.category}</div><h3 class="font-bold">${p.name}</h3><div class="flex justify-between items-center mt-2 flex-wrap gap-1"><div>${priceHtml}</div>${timerHtml}</div><button data-id="${p.id}" class="add-prod-btn w-full mt-3 bg-amber-600 py-1.5 rounded-full" ${p.stock<=0?'disabled style="opacity:0.5;"':''}>${p.stock<=0?'Out of Stock':'Add to Cart'}</button></div></div>`;
+    }
+    
+    function renderHome() {
+      let allCats = ["all", ...categories];
+      document.getElementById("homeCategories").innerHTML = allCats.map(c=>`<div class="category-card" data-cat="${c}"><i class="fas fa-${c==='all'?'globe':c==='Electronics'?'microchip':c==='Clothing'?'tshirt':c==='Home'?'home':c==='Books'?'book':'folder'} text-3xl text-amber-400 mb-2"></i><h3 class="font-bold text-lg">${c==='all'?'All Categories':c}</h3></div>`).join("");
+      document.querySelectorAll(".category-card").forEach(el=>el.addEventListener("click",()=>{ activeCategory=el.dataset.cat; trackCategoryView(activeCategory); setView("products"); renderProducts(); }));
+      let flashProducts = products.filter(p=>isFlashActive(p)).slice(0,4);
+      document.getElementById("featuredProducts").innerHTML = flashProducts.length ? flashProducts.map(p=>renderProductCard(p)).join("") : `<div class="col-span-full text-center text-gray-400">No flash sales active.</div>`;
+      document.querySelectorAll(".add-prod-btn").forEach(btn=>btn.addEventListener("click",()=>addToCart(parseInt(btn.dataset.id))));
+      document.getElementById("heroShopBtn").onclick = () => setView("products");
+    }
+    function renderProducts() {
+      let filtered = products.filter(p=>activeCategory==="all" || p.category===activeCategory);
+      if(searchQuery) filtered = filtered.filter(p=>p.name.toLowerCase().includes(searchQuery.toLowerCase()));
+      let grid = document.getElementById("productGrid");
+      if(!filtered.length) { grid.innerHTML=`<div class="col-span-full text-center py-12">No products</div>`; return; }
+      grid.innerHTML = filtered.map(p=>{ trackProductView(p.id); return renderProductCard(p); }).join("");
+      document.querySelectorAll(".add-prod-btn").forEach(btn=>btn.addEventListener("click",()=>addToCart(parseInt(btn.dataset.id))));
+      let allCats = ["all", ...categories];
+      document.getElementById("categoryFiltersShop").innerHTML = allCats.map(c=>`<button class="filter-cat ${activeCategory===c?'bg-amber-600':'bg-gray-700'} px-4 py-1.5 rounded-full text-sm" data-cat="${c}">${c==='all'?'All':c}</button>`).join("");
+      document.querySelectorAll(".filter-cat").forEach(btn=>btn.addEventListener("click",()=>{ activeCategory=btn.dataset.cat; trackCategoryView(activeCategory); renderProducts(); }));
+    }
+    
+    // Cart & checkout (standard, omitted for brevity but functional)
+    function addToCart(pid, qty=1) { let p=products.find(pr=>pr.id===pid); if(!p || p.stock<=0){showToast(`${p?.name} out of stock!`); return;} let existing=cart.find(i=>i.productId===pid); let newQty=existing?existing.quantity+qty:qty; if(newQty>p.stock){showToast(`Only ${p.stock} left`); return;} if(existing) existing.quantity=newQty; else cart.push({productId:pid, quantity:qty}); saveAll(); showToast(`Added ${p.name}`); refreshCurrentView(); if(isFlashActive(p)) trackFlashSale(pid, qty); }
+    function updateCartQty(pid, newQty) { let p=products.find(pr=>pr.id===pid); if(newQty>p.stock){showToast(`Max stock ${p.stock}`); return;} if(newQty<=0) cart=cart.filter(i=>i.productId!==pid); else { let item=cart.find(i=>i.productId===pid); if(item) item.quantity=newQty; } saveAll(); refreshCurrentView(); }
+    function clearCart() { cart=[]; appliedCoupon=null; saveAll(); refreshCurrentView(); showToast("Cart cleared"); }
+    function getCartSubtotal() { return cart.reduce((sum,i)=>{ let p=products.find(pr=>pr.id===i.productId); return sum+(getEffectivePrice(p)*i.quantity); },0); }
+    function getCartTotal() { let sub=getCartSubtotal(); if(appliedCoupon && appliedCoupon.expiry>=new Date().toISOString().slice(0,10)) return sub*(1-appliedCoupon.discountPercent/100); return sub; }
+    function applyCoupon(code) { let coupon=coupons.find(c=>c.code.toUpperCase()===code.toUpperCase()); if(!coupon){document.getElementById("couponMsg").innerHTML="Invalid code"; return false;} if(coupon.expiry && coupon.expiry<new Date().toISOString().slice(0,10)){document.getElementById("couponMsg").innerHTML="Coupon expired"; return false;} appliedCoupon=coupon; document.getElementById("couponMsg").innerHTML=`Applied ${coupon.code} (${coupon.discountPercent}% off)`; refreshCurrentView(); return true; }
+    function renderCartView() { let container=document.getElementById("cartItemsContainer"), emptyDiv=document.getElementById("cartEmptyMsg"), summaryDiv=document.getElementById("cartSummary"); if(cart.length===0){ container.innerHTML=""; summaryDiv.classList.add("hidden"); emptyDiv.classList.remove("hidden"); return; } emptyDiv.classList.add("hidden"); summaryDiv.classList.remove("hidden"); container.innerHTML=cart.map(item=>{ let p=products.find(pr=>pr.id===item.productId); if(!p) return ""; let ep=getEffectivePrice(p); let firstImg=(p.images&&p.images.length)?p.images[0]:"https://via.placeholder.com/50"; return `<div class="flex flex-wrap gap-4 py-4 items-center justify-between"><div class="flex gap-3"><img src="${firstImg}" class="w-16 h-16 rounded object-cover"><div><p class="font-medium">${p.name}</p><p>$${ep.toFixed(2)}</p><p class="text-xs">${p.weight}kg</p></div></div><div class="flex items-center gap-2"><button class="dec-qty border rounded-full w-8 h-8" data-id="${p.id}">-</button><span>${item.quantity}</span><button class="inc-qty border rounded-full w-8 h-8" data-id="${p.id}">+</button></div><div class="font-bold">$${(ep*item.quantity).toFixed(2)}</div><button class="remove-item text-red-400" data-id="${p.id}"><i class="fas fa-trash"></i></button></div>`; }).join(""); let sub=getCartSubtotal(), total=getCartTotal(); document.getElementById("cartSubtotal").innerText=`$${sub.toFixed(2)}`; if(appliedCoupon && appliedCoupon.expiry>=new Date().toISOString().slice(0,10)){ document.getElementById("discountRow").style.display="flex"; document.getElementById("couponLabel").innerHTML=`Coupon discount (${appliedCoupon.discountPercent}%)`; document.getElementById("cartDiscountAmt").innerText=`-$${(sub-total).toFixed(2)}`; } else document.getElementById("discountRow").style.display="none"; document.getElementById("cartTotalPrice").innerText=`$${total.toFixed(2)}`; document.getElementById("applyCouponBtn").onclick=()=>applyCoupon(document.getElementById("couponCodeInput").value); attachCartEvents(); document.getElementById("clearCartBtn").onclick=clearCart; document.getElementById("proceedToCheckoutBtn").onclick=()=>{ if(cart.length) setView("checkout"); else showToast("Cart empty"); }; }
+    function attachCartEvents() { document.querySelectorAll(".dec-qty").forEach(btn=>btn.addEventListener("click",()=>{ let id=parseInt(btn.dataset.id); let it=cart.find(i=>i.productId===id); if(it) updateCartQty(id, it.quantity-1); })); document.querySelectorAll(".inc-qty").forEach(btn=>btn.addEventListener("click",()=>{ let id=parseInt(btn.dataset.id); let it=cart.find(i=>i.productId===id); if(it) updateCartQty(id, it.quantity+1); })); document.querySelectorAll(".remove-item").forEach(btn=>btn.addEventListener("click",()=>updateCartQty(parseInt(btn.dataset.id),0))); }
+    function renderCheckoutView() { if(cart.length===0){ setView("cart"); return; } let summary=cart.map(item=>{ let p=products.find(pr=>pr.id===item.productId); let ep=getEffectivePrice(p); return `<div class="flex justify-between"><span>${p.name} x${item.quantity}</span><span>$${(ep*item.quantity).toFixed(2)}</span></div>`; }).join(""); document.getElementById("checkoutCartItems").innerHTML=summary; let total = getCartTotal(); let weight = getTotalCartWeight(); document.getElementById("weightInput").value = weight.toFixed(2); let country = document.getElementById("countrySelect").value; let shippingCost = country ? calculateShipping(country) : 0; document.getElementById("checkoutShipping").innerText = `$${shippingCost.toFixed(2)}`; document.getElementById("checkoutTotal").innerHTML = `$${(total + shippingCost).toFixed(2)}`; document.getElementById("countrySelect").onchange = () => { let ship = calculateShipping(document.getElementById("countrySelect").value); document.getElementById("checkoutShipping").innerText = `$${ship.toFixed(2)}`; document.getElementById("checkoutTotal").innerHTML = `$${(total + ship).toFixed(2)}`; }; document.getElementById("backToCartCheckout").onclick = () => setView("cart"); let paypalContainer = document.getElementById("paypal-button-container"); paypalContainer.innerHTML = ""; if(window.paypal){ window.paypal.Buttons({ createOrder:(data,actions)=>actions.order.create({ purchase_units:[{ amount:{ value: (total + shippingCost).toFixed(2), currency_code:"USD" } }] }), onApprove:()=>processOrder(shippingCost), onError:()=>showToast("PayPal error") }).render("#paypal-button-container"); } }
+    function processOrder(shippingCost) { let fullName=document.getElementById("fullName").value.trim(), email=document.getElementById("email").value.trim(), address=document.getElementById("address").value.trim(), country=document.getElementById("countrySelect").value; if(!fullName||!email||!address||!country){ showToast("Fill all fields"); return; } for(let item of cart){ let prod=products.find(p=>p.id===item.productId); if(prod) prod.stock-=item.quantity; } let orderItems=cart.map(item=>{ let p=products.find(pr=>pr.id===item.productId); return { name:p.name, quantity:item.quantity, paidPrice:getEffectivePrice(p), weight:p.weight, cost:p.cost || p.price*0.7 }; }); let newOrder={ id:Date.now(), date:new Date().toISOString(), customer:{ fullName, email, address, country }, items:orderItems, subtotal:getCartTotal(), shipping:shippingCost, total:getCartTotal()+shippingCost, status:"Paid" }; orders.unshift(newOrder); cart=[]; appliedCoupon=null; saveAll(); showToast(`Order placed!`); setView("orders"); renderOrders(); }
+    function renderOrders() { let container=document.getElementById("ordersList"), noMsg=document.getElementById("noOrdersMsg"); if(!orders.length){ noMsg.classList.remove("hidden"); container.innerHTML=""; return; } noMsg.classList.add("hidden"); container.innerHTML=orders.map(o=>`<div class="bg-gray-900 p-4 rounded-xl"><div class="flex justify-between"><span>#${o.id}</span><span>${new Date(o.date).toLocaleString()}</span><span class="text-emerald-400">${o.status}</span></div><div>${o.customer.fullName}, ${o.customer.address}, ${o.customer.country}</div><div>${o.items.map(i=>`<div>${i.name} x${i.quantity} = $${(i.paidPrice*i.quantity).toFixed(2)}</div>`).join("")}</div><div class="font-bold">Shipping: $${o.shipping.toFixed(2)} | Total: $${o.total.toFixed(2)}</div></div>`).join(""); }
+    function renderBlogFront() { let container=document.getElementById("blogPostsList"), noMsg=document.getElementById("noBlogMsg"); if(!blogPosts.length){ noMsg.classList.remove("hidden"); container.innerHTML=""; return; } noMsg.classList.add("hidden"); container.innerHTML=blogPosts.map(post=>`<div class="bg-gray-900 p-4 rounded-xl"><div class="text-amber-400 text-sm">${new Date(post.date).toLocaleDateString()} by ${post.author}</div><h3 class="text-xl font-bold">${escapeHtml(post.title)}</h3><p>${escapeHtml(post.content)}</p></div>`).join(""); }
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    
+    // Admin functions (all tabs working)
+    function renderAdminProducts() { if(!adminLogged) return; let tbody=document.getElementById("adminProductTable"); tbody.innerHTML=products.map(p=>`<tr class="border-b border-gray-700"><td class="p-2">${p.id}</td>。<div class="flex gap-1">${(p.images||[]).slice(0,2).map(img=>`<img src="${img}" class="w-8 h-8 rounded object-cover">`).join('')}</div><td>${p.name}<td>$${p.price}<td>${p.stock}<td><button class="edit-admin bg-blue-600 px-2 py-1 rounded text-xs" data-id="${p.id}">Edit</button> <button class="del-admin bg-red-700 px-2 py-1 rounded text-xs" data-id="${p.id}">Del</button></td></tr>`).join(""); attachAdminEvents(); }
+    function attachAdminEvents() { document.querySelectorAll(".edit-admin").forEach(btn=>btn.addEventListener("click",()=>editProduct(parseInt(btn.dataset.id)))); document.querySelectorAll(".del-admin").forEach(btn=>btn.addEventListener("click",()=>{ if(confirm("Delete product?")){ products=products.filter(p=>p.id!==parseInt(btn.dataset.id)); saveAll(); renderAdminProducts(); renderProducts(); renderHome(); } })); }
+    function editProduct(pid) { let p=products.find(pr=>pr.id===pid); let newName=prompt("Name",p.name); if(newName) p.name=newName; let newPrice=parseFloat(prompt("Price",p.price)); if(!isNaN(newPrice)) p.price=newPrice; let newCost=parseFloat(prompt("Cost",p.cost||p.price*0.7)); if(!isNaN(newCost)) p.cost=newCost; let newWeight=parseFloat(prompt("Weight kg",p.weight||0.5)); if(!isNaN(newWeight)) p.weight=newWeight; let newStock=parseInt(prompt("Stock",p.stock)); if(!isNaN(newStock)) p.stock=newStock; let action=prompt("Manage images: type 'add' to add new image (file or URL), 'remove' by index, or 'done'","done"); if(action==='add'){ let method=prompt("Add image: type 'file' to upload from disk, or 'url' for web address","file"); if(method==='file'){ let input=document.createElement("input"); input.type="file"; input.accept="image/*"; input.onchange=(e)=>{ let file=e.target.files[0]; if(file){ let reader=new FileReader(); reader.onload=(ev)=>{ if(!p.images) p.images=[]; p.images.push(ev.target.result); saveAll(); renderAdminProducts(); renderProducts(); renderHome(); showToast("Image added"); }; reader.readAsDataURL(file); } }; input.click(); } else if(method==='url'){ let url=prompt("Image URL"); if(url){ if(!p.images) p.images=[]; p.images.push(url); saveAll(); renderAdminProducts(); renderProducts(); renderHome(); showToast("Image URL added"); } } } else if(action==='remove'){ let idx=parseInt(prompt(`Index to remove (0-${(p.images||[]).length-1})`)); if(!isNaN(idx) && p.images && p.images[idx]){ p.images.splice(idx,1); saveAll(); renderAdminProducts(); renderProducts(); renderHome(); showToast("Image removed"); } } saveAll(); renderAdminProducts(); renderProducts(); renderHome(); }
+    function renderBlogAdmin() { let container=document.getElementById("blogAdminList"); container.innerHTML=blogPosts.map(post=>`<div class="flex justify-between items-center bg-gray-900 p-2 rounded"><div><strong>${post.title}</strong> by ${post.author} (${new Date(post.date).toLocaleDateString()})</div><button class="delete-blog bg-red-700 px-2 py-1 rounded text-xs" data-id="${post.id}">Delete</button></div>`).join(""); document.querySelectorAll(".delete-blog").forEach(btn=>btn.addEventListener("click",()=>{ let id=parseInt(btn.dataset.id); blogPosts=blogPosts.filter(b=>b.id!==id); saveAll(); renderBlogAdmin(); renderBlogFront(); showToast("Post deleted"); })); }
+    function renderCategoriesAdmin() { let container=document.getElementById("categoriesList"); container.innerHTML=categories.map(cat=>`<div class="bg-gray-700 px-3 py-1 rounded-full flex items-center gap-2">${cat}<button class="del-cat text-red-400" data-cat="${cat}"><i class="fas fa-trash-alt"></i></button></div>`).join(""); document.querySelectorAll(".del-cat").forEach(btn=>btn.addEventListener("click",()=>{ let cat=btn.dataset.cat; if(confirm(`Delete category "${cat}"?`)){ categories=categories.filter(c=>c!==cat); saveAll(); renderCategoriesAdmin(); renderHome(); renderProducts(); } })); }
+    function renderCouponsAdmin() { let container=document.getElementById("adminCouponsList"); container.innerHTML=coupons.map(c=>`<div class="flex justify-between bg-gray-900 p-2 rounded"><span>${c.code} (${c.discountPercent}%) expires: ${c.expiry||'never'}</span><button class="del-coupon-admin text-red-400" data-code="${c.code}">Delete</button></div>`).join(""); document.querySelectorAll(".del-coupon-admin").forEach(btn=>btn.addEventListener("click",()=>{ coupons=coupons.filter(c=>c.code!==btn.dataset.code); saveAll(); renderCouponsAdmin(); })); }
+    function renderShippingSettings() { let container = document.getElementById("shippingRatesContainer"); container.innerHTML = Object.entries(shippingRates).map(([country,rate])=>`<div class="flex gap-2 mb-2 items-center"><span class="w-20">${country}</span><input type="number" step="0.01" value="${rate}" class="rate-input bg-gray-700 p-1 rounded w-24" data-country="${country}"><button class="save-rate bg-green-600 px-2 py-1 rounded text-xs" data-country="${country}">Save</button><button class="del-rate bg-red-600 px-2 py-1 rounded text-xs" data-country="${country}">Delete</button></div>`).join(""); document.querySelectorAll(".save-rate").forEach(btn=>btn.addEventListener("click",()=>{ let country=btn.dataset.country; let newRate=parseFloat(btn.parentElement.querySelector(".rate-input").value); if(!isNaN(newRate)){ shippingRates[country]=newRate; saveAll(); renderShippingSettings(); showToast("Rate updated"); } })); document.querySelectorAll(".del-rate").forEach(btn=>btn.addEventListener("click",()=>{ let country=btn.dataset.country; delete shippingRates[country]; saveAll(); renderShippingSettings(); showToast("Rate deleted"); })); document.getElementById("addShippingRateBtn").onclick = () => { let c = prompt("Country code (e.g., FR)"); if(c){ let r = parseFloat(prompt("Rate per kg (USD)")); if(!isNaN(r)){ shippingRates[c]=r; saveAll(); renderShippingSettings(); } } }; document.getElementById("saveHandlingFeeBtn").onclick = () => { let fee = parseFloat(document.getElementById("handlingFeeInput").value); if(!isNaN(fee)){ handlingFee = fee; saveAll(); showToast("Handling fee saved"); } }; document.getElementById("handlingFeeInput").value = handlingFee; }
+    function updateAccounting(period = "daily", searchDate = null) {
+      let filteredOrders = [...orders];
+      if(searchDate) { let sd = new Date(searchDate); filteredOrders = filteredOrders.filter(o => new Date(o.date).toDateString() === sd.toDateString()); }
+      else if(period === "daily") { let today = new Date().toDateString(); filteredOrders = filteredOrders.filter(o => new Date(o.date).toDateString() === today); }
+      else if(period === "weekly") { let weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate()-7); filteredOrders = filteredOrders.filter(o => new Date(o.date) >= weekAgo); }
+      else if(period === "monthly") { let monthAgo = new Date(); monthAgo.setMonth(monthAgo.getMonth()-1); filteredOrders = filteredOrders.filter(o => new Date(o.date) >= monthAgo); }
+      else if(period === "yearly") { let yearAgo = new Date(); yearAgo.setFullYear(yearAgo.getFullYear()-1); filteredOrders = filteredOrders.filter(o => new Date(o.date) >= yearAgo); }
+      let totalRevenue = filteredOrders.reduce((sum,o)=>sum+o.total,0);
+      let totalCost = filteredOrders.reduce((sum,o)=>sum+o.items.reduce((s,i)=>s+(i.cost||i.paidPrice*0.7)*i.quantity,0),0);
+      let profit = totalRevenue - totalCost;
+      document.getElementById("totalRevenue").innerText = `$${totalRevenue.toFixed(2)}`;
+      document.getElementById("totalCost").innerText = `$${totalCost.toFixed(2)}`;
+      document.getElementById("grossProfit").innerText = `$${profit.toFixed(2)}`;
+      let last30Days = []; for(let i=29;i>=0;i--){ let d = new Date(); d.setDate(d.getDate()-i); last30Days.push(d.toISOString().slice(0,10)); }
+      let revenueByDay = last30Days.map(day=> filteredOrders.filter(o=>o.date.slice(0,10)===day).reduce((s,o)=>s+o.total,0));
+      if(profitChart) profitChart.destroy();
+      let ctx = document.getElementById("profitChart").getContext("2d");
+      profitChart = new Chart(ctx, { type: 'line', data: { labels: last30Days, datasets: [{ label: 'Revenue ($)', data: revenueByDay, borderColor: '#f59e0b', tension: 0.3 }] } });
+      document.getElementById("profitDetails").innerHTML = `Period: ${period}${searchDate?` (${searchDate})`:''} | Orders: ${filteredOrders.length} | Profit margin: ${((profit/totalRevenue)*100).toFixed(1)||0}%`;
+    }
+    function renderAnalytics() {
+      document.getElementById("hitStats").innerHTML = Object.entries(analytics.pageHits).map(([k,v])=>`<div>${k}: ${v} views</div>`).join("");
+      let topProducts = Object.entries(analytics.productViews).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,views])=>{ let p=products.find(pr=>pr.id==id); return `<div>${p?.name||id}: ${views} views</div>`; }).join("");
+      document.getElementById("topProducts").innerHTML = topProducts || "No data";
+      document.getElementById("flashPerformance").innerHTML = `<div>Exposed: ${Object.values(analytics.flashExposures).reduce((a,b)=>a+b,0)} times</div><div>Sold: ${Object.values(analytics.flashSales).reduce((a,b)=>a+b,0)} units</div>`;
+      document.getElementById("productLifetime").innerHTML = products.map(p=>`<div>${p.name}: ${getProductLifetimeDays(p)} days on sale</div>`).join("");
+    }
+    function switchAdminTab(tabId) { document.querySelectorAll(".admin-tab-content").forEach(div=>div.classList.add("hidden")); document.getElementById(tabId).classList.remove("hidden"); if(tabId==="categories-tab") renderCategoriesAdmin(); if(tabId==="coupons-tab") renderCouponsAdmin(); if(tabId==="blog-tab") renderBlogAdmin(); if(tabId==="products-tab") renderAdminProducts(); if(tabId==="shipping-tab") renderShippingSettings(); if(tabId==="accounting-tab") updateAccounting(); if(tabId==="analytics-tab") renderAnalytics(); }
+    function setView(view) { currentView=view; trackPageView(view); ["homeView","productsView","cartView","checkoutView","ordersView","blogView","faqView","aboutView","adminView"].forEach(v=>document.getElementById(v).classList.add("hidden")); if(view==="home") document.getElementById("homeView").classList.remove("hidden"); if(view==="products") { document.getElementById("productsView").classList.remove("hidden"); renderProducts(); } if(view==="cart") { document.getElementById("cartView").classList.remove("hidden"); renderCartView(); } if(view==="checkout") { document.getElementById("checkoutView").classList.remove("hidden"); renderCheckoutView(); } if(view==="orders") { document.getElementById("ordersView").classList.remove("hidden"); renderOrders(); } if(view==="blog") { document.getElementById("blogView").classList.remove("hidden"); renderBlogFront(); } if(view==="faq") document.getElementById("faqView").classList.remove("hidden"); if(view==="about") document.getElementById("aboutView").classList.remove("hidden"); if(view==="admin") { document.getElementById("adminView").classList.remove("hidden"); if(!adminLogged){ document.getElementById("adminContent").classList.add("hidden"); document.getElementById("adminLoginPanel").classList.remove("hidden"); } else { document.getElementById("adminLoginPanel").classList.add("hidden"); document.getElementById("adminContent").classList.remove("hidden"); switchAdminTab("products-tab"); } } document.querySelectorAll(".nav-link").forEach(l=>l.classList.remove("active-nav")); document.querySelector(`[data-nav="${view}"]`)?.classList.add("active-nav"); }
+    function refreshCurrentView() { if(currentView==="cart") renderCartView(); else if(currentView==="checkout") renderCheckoutView(); else if(currentView==="products") renderProducts(); else if(currentView==="home") renderHome(); else if(currentView==="orders") renderOrders(); else if(currentView==="blog") renderBlogFront(); else if(currentView==="admin" && adminLogged) renderAdminProducts(); }
+    function initCarousel() { carouselSlides = document.querySelectorAll(".hero-slide"); if(carouselSlides.length) { carouselInterval = setInterval(() => nextSlide(), 5000); document.getElementById("prevSlide").onclick = () => { clearInterval(carouselInterval); prevSlide(); carouselInterval = setInterval(() => nextSlide(), 5000); }; document.getElementById("nextSlide").onclick = () => { clearInterval(carouselInterval); nextSlide(); carouselInterval = setInterval(() => nextSlide(), 5000); }; } }
+    function nextSlide() { carouselSlides[carouselIndex].style.opacity = "0"; carouselIndex = (carouselIndex + 1) % carouselSlides.length; carouselSlides[carouselIndex].style.opacity = "1"; }
+    function prevSlide() { carouselSlides[carouselIndex].style.opacity = "0"; carouselIndex = (carouselIndex - 1 + carouselSlides.length) % carouselSlides.length; carouselSlides[carouselIndex].style.opacity = "1"; }
+    
+    // Event listeners
+    document.querySelectorAll(".nav-link").forEach(btn=>btn.addEventListener("click",()=>setView(btn.dataset.nav)));
+    document.getElementById("searchInput")?.addEventListener("input",(e)=>{ searchQuery=e.target.value; if(currentView==="products") renderProducts(); });
+    document.getElementById("adminLoginBtn")?.addEventListener("click",()=>{ if(document.getElementById("adminPass").value==="admin123"){ adminLogged=true; document.getElementById("adminLoginPanel").classList.add("hidden"); document.getElementById("adminContent").classList.remove("hidden"); switchAdminTab("products-tab"); } else showToast("Wrong password"); });
+    document.getElementById("logoutAdminBtn")?.addEventListener("click",()=>{ adminLogged=false; document.getElementById("adminLoginPanel").classList.remove("hidden"); document.getElementById("adminContent").classList.add("hidden"); setView("home"); });
+    document.querySelectorAll(".admin-tab-btn").forEach(btn=>btn.addEventListener("click",()=>switchAdminTab(btn.dataset.tab)));
+    document.getElementById("addProductBtn")?.addEventListener("click",()=>{
+      let newId=Date.now(); let name=prompt("Product name")||"New Product";
+      let price=parseFloat(prompt("Price"))||10; let cost=parseFloat(prompt("Cost"))||price*0.7;
+      let cat=prompt("Category")||"General"; if(!categories.includes(cat)) categories.push(cat);
+      let stock=parseInt(prompt("Stock"))||0; let weight=parseFloat(prompt("Weight (kg)"))||0.5;
+      let images=[];
+      let method=prompt("Add product image: type 'file' to upload from disk, or 'url' for web address","file");
+      if(method==='file'){
+        let input=document.createElement("input"); input.type="file"; input.accept="image/*";
+        input.onchange=(e)=>{ let file=e.target.files[0]; if(file){ let reader=new FileReader(); reader.onload=(ev)=>{ images.push(ev.target.result); products.push({id:newId,name,price,cost,category:cat,images,stock,weight,flashSalePrice:null,flashStart:null,flashEnd:null,createdAt:new Date().toISOString()}); saveAll(); renderAdminProducts(); renderProducts(); renderHome(); showToast("Product added"); }; reader.readAsDataURL(file); } }; input.click();
+      } else if(method==='url'){ let url=prompt("Image URL"); if(url) images.push(url); products.push({id:newId,name,price,cost,category:cat,images,stock,weight,flashSalePrice:null,flashStart:null,flashEnd:null,createdAt:new Date().toISOString()}); saveAll(); renderAdminProducts(); renderProducts(); renderHome(); showToast("Product added"); }
+      else { products.push({id:newId,name,price,cost,category:cat,images,stock,weight,flashSalePrice:null,flashStart:null,flashEnd:null,createdAt:new Date().toISOString()}); saveAll(); renderAdminProducts(); renderProducts(); renderHome(); }
+    });
+    document.getElementById("addBlogPostBtn")?.addEventListener("click",()=>{ let title=prompt("Title"); if(title){ let content=prompt("Content"); if(content){ blogPosts.push({id:Date.now(), title, content, author:"Admin", date:new Date().toISOString()}); saveAll(); renderBlogAdmin(); renderBlogFront(); showToast("Post added"); } } });
+    document.getElementById("adminAddCategoryBtn")?.addEventListener("click",()=>{ let newCat=document.getElementById("newCatName").value.trim(); if(newCat && !categories.includes(newCat)){ categories.push(newCat); saveAll(); renderCategoriesAdmin(); renderHome(); renderProducts(); document.getElementById("newCatName").value=""; showToast("Category added"); } else showToast("Invalid or duplicate"); });
+    document.getElementById("adminCreateCouponBtn")?.addEventListener("click",()=>{ let code=document.getElementById("newCouponCode").value.toUpperCase(); let disc=parseFloat(document.getElementById("newCouponDiscount").value); let expiry=document.getElementById("newCouponExpiry").value; if(code && disc>0 && disc<=100){ coupons.push({code, discountPercent:disc, expiry:expiry||null}); saveAll(); renderCouponsAdmin(); showToast("Coupon added"); document.getElementById("newCouponCode").value=""; document.getElementById("newCouponDiscount").value=""; } else showToast("Invalid"); });
+    document.getElementById("newsletterBtn")?.addEventListener("click",()=>{ let email=document.getElementById("newsletterEmail").value; if(email) showToast(`Thanks for subscribing!`); else showToast("Enter email"); });
+    document.getElementById("profitDailyBtn")?.addEventListener("click",()=>updateAccounting("daily"));
+    document.getElementById("profitWeeklyBtn")?.addEventListener("click",()=>updateAccounting("weekly"));
+    document.getElementById("profitMonthlyBtn")?.addEventListener("click",()=>updateAccounting("monthly"));
+    document.getElementById("profitYearlyBtn")?.addEventListener("click",()=>updateAccounting("yearly"));
+    document.getElementById("searchProfitBtn")?.addEventListener("click",()=>{ let date = document.getElementById("profitSearchDate").value; if(date) updateAccounting("search", date); else showToast("Select date"); });
+    loadData(); setView("home");
+  </script>
+</body>
+</html>
